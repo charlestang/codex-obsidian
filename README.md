@@ -35,6 +35,44 @@ bash bin/setup-vault.sh ~/Documents/CodexVault
 - `AGENTS.md`：Codex 维护本项目和生成 vault 时的入口说明。
 - `WIKI.md`：生成后 vault 的简明 schema 参考。
 
+## 架构
+
+`codex-obsidian` 的核心不是一个聊天界面，而是一套围绕 Obsidian vault 运转的知识库流水线。原始资料、wiki 页面、索引、热缓存、检索索引和写入锁各自分层，Codex 通过 skills 调用这些层。
+
+### Vault flow
+
+资料先进入 `.raw/`。`wiki-ingest` 读取原始资料，抽取实体、概念和 source 摘要，并按当前 methodology mode 写入 `wiki/` 下的对应目录。每次写入后都会更新 `wiki/index.md`、`wiki/log.md` 和 `wiki/hot.md`。
+
+查询时，`wiki-query` 按 `hot.md -> index.md -> 相关页面` 的顺序读取，先用低成本上下文缩小范围，再综合回答并引用具体 wiki 页面。
+
+<p align="center">
+  <img src="assets/diagrams/vault-flow.svg" alt="codex-obsidian 架构图：资料从 .raw 进入 wiki-ingest，生成实体、概念和 source 页面，并更新 index、hot cache 和 log；wiki-query 读取这些页面后生成带引用的回答。" width="100%" />
+</p>
+
+### 多写者安全
+
+批量 ingest 时，多个 agent 可能同时想更新同一个 wiki 页面。`scripts/wiki-lock.sh` 提供单文件 advisory lock：一个 writer 拿到锁并写入，其他 writer 等待或跳过到下一轮。PostToolUse 自动提交 hook 也会先检查锁列表，有活动锁时推迟提交，避免提交半写状态。
+
+<p align="center">
+  <img src="assets/diagrams/multi-writer-locking.svg" alt="多写者锁架构图：两个并行 writer 同时请求同一 wiki 页面锁，wiki-lock.sh 只授予其中一个，另一个等待并在下一轮重试。" width="100%" />
+</p>
+
+### 混合检索
+
+`wiki-retrieve` 是可选增强。基础路径始终可用；启用后会把页面切成 chunks，建立 BM25 稀疏索引，并可用本地 ollama embedding 做 cosine rerank。contextual prefix 的远端 LLM 路径默认需要显式 consent；不同 tier 不可用时会自动降级。
+
+```bash
+bash bin/setup-retrieve.sh          # 正常 provision
+bash bin/setup-retrieve.sh --no-llm # 只使用本地 synthetic prefix
+bash bin/setup-retrieve.sh --check  # 只做诊断
+```
+
+<p align="center">
+  <img src="assets/diagrams/hybrid-retrieval.svg" alt="混合检索架构图：用户 query 进入 BM25 sparse search 和可选 contextual prefix，随后通过本地 ollama embedding 做 cosine rerank，输出 top-k 候选页面和 explain trace。" width="100%" />
+</p>
+
+更完整的架构说明见 [docs/compound-vault-guide.md](docs/compound-vault-guide.md)。
+
 ## 默认语言策略
 
 除非用户明确要求其他语言，所有由 Codex 新建或更新的 wiki 内容都使用简体中文：
