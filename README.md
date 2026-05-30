@@ -1,0 +1,68 @@
+# codex-obsidian
+
+Codex + Obsidian 的本地优先知识库工具包。它把 Obsidian vault 当作一个长期维护的 wiki：原始资料放在 `.raw/`，Codex 负责提炼、建页、互链、回答问题、做健康检查，并把重要对话保存回 wiki。
+
+这个项目迁移自 [`AgriciDaniel/claude-obsidian`](https://github.com/AgriciDaniel/claude-obsidian)，核心机制保留，默认运行身份改为 Codex，默认产出语言改为简体中文。
+
+## 快速开始
+
+```bash
+git clone <your-repo-url> codex-obsidian
+cd codex-obsidian
+bash bin/setup-multi-agent.sh
+bash bin/setup-vault.sh
+```
+
+然后在 Obsidian 中打开这个目录作为 vault，在 Codex 中输入 `/wiki` 或直接说“设置这个 wiki”。
+
+如果你想把 vault 生成到另一个目录：
+
+```bash
+bash bin/setup-vault.sh ~/Documents/CodexVault
+```
+
+## 项目边界
+
+根目录的 `wiki/`、`.raw/`、`.obsidian/` 都是运行态内容，由 `bin/setup-vault.sh` 创建。这个仓库本身只维护工具、模板和说明，不直接携带演示 wiki 历史。
+
+核心目录：
+
+- `skills/`：Codex 可发现的 Agent Skills。
+- `scripts/`：检索、锁、路由、lint、地址分配等工具脚本。
+- `bin/`：安装和初始化脚本。
+- `_templates/`：Obsidian 笔记模板。
+- `tests/`：迁移后的回归测试。
+- `AGENTS.md`：Codex 维护本项目和生成 vault 时的入口说明。
+- `WIKI.md`：生成后 vault 的简明 schema 参考。
+
+## 默认语言策略
+
+除非用户明确要求其他语言，所有由 Codex 新建或更新的 wiki 内容都使用简体中文：
+
+- 英文资料：中文总结，保留必要英文术语和专有名词。
+- 中文资料：中文总结。
+- 中英混合资料：中文总结。
+- 其他语言资料：翻译并总结为中文。
+
+新页面 frontmatter 使用 `language: zh`。引用、文件名、实体名可以保留通用英文名称。
+
+## 常用工作流
+
+- `ingest <文件或 URL>`：把资料摄取进 wiki。
+- `what do you know about X` / `query: X`：从 wiki 中检索并回答。
+- `lint the wiki`：检查孤儿页、死链、陈旧声明和缺口。
+- `/save`：把当前对话或结论保存成 wiki 页面。
+- `/autoresearch <主题>`：执行多轮资料搜索、综合和归档。
+- `/canvas`：创建或维护 Obsidian Canvas。
+
+## 测试
+
+```bash
+make test
+```
+
+当前测试覆盖地址分配、语义切分、边界评分、BM25、检索、文件锁、并发写入、mode 路由和 contextual-prefix 的本地 fallback。
+
+## 来源和许可
+
+本项目基于 MIT 许可迁移和改造。原始项目、第三方 CSS 片段和相关灵感见 `ATTRIBUTION.md`。
