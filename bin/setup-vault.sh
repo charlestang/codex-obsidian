@@ -114,6 +114,17 @@ if [ -d "$REPO_ROOT/_templates" ]; then
   echo "OK  templates synced: _templates/"
 fi
 
+if [ ! -e "$VAULT/.gitignore" ] && [ -f "$REPO_ROOT/templates/vault.gitignore" ]; then
+  cp "$REPO_ROOT/templates/vault.gitignore" "$VAULT/.gitignore"
+  echo "OK  created: .gitignore"
+fi
+
+if [ -f "$VAULT/.gitignore" ] && grep -Eq '^[[:space:]]*/?(wiki|\.raw|\.vault-meta)/[[:space:]]*$' "$VAULT/.gitignore"; then
+  echo "WARN .gitignore ignores wiki/, .raw/, or .vault-meta/ as a whole."
+  echo "WARN Hook auto-commit will not track ignored runtime vault changes."
+  echo "WARN This is expected in a development clone, but not recommended for a personal release vault."
+fi
+
 write_if_missing "$VAULT/.raw/.manifest.json" <<JSON
 {
   "version": 1,

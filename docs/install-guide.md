@@ -36,13 +36,16 @@
 
 ## 安装
 
-### 方式 1：把本仓库作为 vault 使用（推荐）
+### 方式 1：用 release 创建新 vault（推荐）
 
 ```bash
-git clone <your-repo-url> codex-obsidian
+# 下载并解压 release 后进入目录
 cd codex-obsidian
+git init
 bash bin/setup-multi-agent.sh
 bash bin/setup-vault.sh
+git add -A
+git commit -m "Initial codex-obsidian vault"
 ```
 
 然后在 Obsidian 中选择：
@@ -53,17 +56,21 @@ Manage Vaults -> Open folder as vault -> 选择 codex-obsidian/
 
 回到 Codex，在同一目录中输入 `/wiki`，或者直接说“设置这个 wiki”。
 
+不建议直接把源码 clone 当作长期个人 vault，除非你先处理 `.gitignore`。源码仓库为了避免提交演示运行态，可能会忽略 `/wiki/`、`/.raw/`、`/.vault-meta/`；个人 vault 应该跟踪这些目录。
+
 ### 方式 2：在另一个目录生成 vault
 
 如果你希望工具仓库和实际 vault 分开：
 
 ```bash
 cd /Users/charles/Projects/codex-obsidian
-bash bin/setup-multi-agent.sh
+bash bin/setup-multi-agent.sh ~/Documents/CodexVault
 bash bin/setup-vault.sh ~/Documents/CodexVault
 ```
 
 然后在 Obsidian 中打开 `~/Documents/CodexVault`。
+
+传入 vault 路径时，`setup-multi-agent.sh` 会在该 vault 下写入 `.codex/hooks.json`，用于读取 hot cache 和自动提交 wiki 运行态变化。
 
 ### 方式 3：手工安装 skills
 
@@ -74,6 +81,8 @@ ln -s "$(pwd)/skills" ~/.codex/skills/codex-obsidian
 ```
 
 如果链接已存在，先确认它指向当前仓库，再决定是否替换。
+
+脚本还会安装 Codex hooks。手工安装时，需要把本仓库的 `.codex/hooks.json` 复制到实际 vault 的 `.codex/hooks.json`，或按该文件内容把命令路径改成当前工具仓库的绝对路径。
 
 ---
 
@@ -89,6 +98,8 @@ ln -s "$(pwd)/skills" ~/.codex/skills/codex-obsidian
 - 保持新建 wiki 内容默认为简体中文。
 
 根目录的 `wiki/`、`.raw/`、`.obsidian/`、`.vault-meta/` 都是运行态内容，由 `bin/setup-vault.sh` 创建。本仓库不把这些目录当源码维护。
+
+作为个人 vault 使用时，`wiki/`、`.raw/`、`.vault-meta/` 是知识库历史，不应被整体忽略。`setup-vault.sh` 会在没有 `.gitignore` 时写入 vault 版本模板，只忽略锁、缓存、Obsidian UI 状态、密钥和大文件。
 
 ### 2. 放入第一份资料
 

@@ -37,10 +37,13 @@ Codex + Obsidian 的本地优先知识库工具包。它把 Obsidian vault 当�
 从零开始创建一个新的 `codex-obsidian` vault：
 
 ```bash
-git clone <your-repo-url> codex-obsidian
+# 推荐：下载 release zip/tarball 后解压，而不是直接把开发 clone 当长期 vault。
 cd codex-obsidian
+git init
 bash bin/setup-multi-agent.sh
 bash bin/setup-vault.sh
+git add -A
+git commit -m "Initial codex-obsidian vault"
 ```
 
 然后：
@@ -51,11 +54,13 @@ bash bin/setup-vault.sh
 
 第一次 `/wiki` 会询问这个 vault 的用途。可以组合多个 [Vault 用例模式](#vault-用例模式)，例如 `C + D + E`。用例模式没有硬性的 2 个上限，但建议只选择真正会长期使用的模式。
 
-已有 Obsidian vault、希望把工具仓库和 vault 分开、或想了解 mode 怎么选，见 [详细快速开始](docs/quick-start.md)。
+如果你使用的是源码 clone，要先注意 `.gitignore`：开发仓库为了不提交演示运行态，会忽略 `/wiki/`、`/.raw/`、`/.vault-meta/`。个人 vault 不应该这样配置，否则 Codex hooks 和 Git 都不会记录你的 wiki 历史。已有 Obsidian vault、希望把工具仓库和 vault 分开、或想了解 mode 怎么选，见 [详细快速开始](docs/quick-start.md)。
 
 ## 项目边界
 
 根目录的 `wiki/`、`.raw/`、`.obsidian/` 都是运行态内容，由 `bin/setup-vault.sh` 创建。这个仓库本身只维护工具、模板和说明，不直接携带演示 wiki 历史。
+
+作为个人 vault 使用时，`wiki/`、`.raw/` 和 `.vault-meta/` 是你的知识库历史，应该进入 Git。只有开发 `codex-obsidian` 源码本身时，才应通过源码仓库的 `.gitignore` 忽略这些运行态目录。
 
 核心目录：
 
@@ -84,6 +89,8 @@ bash bin/setup-vault.sh
 ### 多写者安全
 
 批量 ingest 时，多个 agent 可能同时想更新同一个 wiki 页面。`scripts/wiki-lock.sh` 提供单文件 advisory lock：一个 writer 拿到锁并写入，其他 writer 等待或跳过到下一轮。PostToolUse 自动提交 hook 也会先检查锁列表，有活动锁时推迟提交，避免提交半写状态。
+
+Codex 原生 hooks 配置在 `.codex/hooks.json`，实际脚本在 `hooks/`。`SessionStart` 会读取 `wiki/hot.md` 恢复上下文；`PostToolUse` 会在 `Edit`、`Write` 或 `apply_patch` 后自动提交 `wiki/`、`.raw/`、`.vault-meta/` 的变更。`bin/setup-multi-agent.sh` 会为当前 vault 或指定 vault 写入这份配置。
 
 <p align="center">
   <img src="assets/diagrams/multi-writer-locking.svg" alt="多写者锁架构图：两个并行 writer 同时请求同一 wiki 页面锁，wiki-lock.sh 只授予其中一个，另一个等待并在下一轮重试。" width="100%" />
@@ -233,6 +240,8 @@ save this analysis
 ```
 
 它会判断内容适合保存成 session、question、concept、decision 或 research note，生成 frontmatter，写入合适目录，并更新 index/log/hot。跨项目个人 vault 的 `/save` 规则优先于项目本地 wiki；项目内知识则写入当前 `wiki/`。
+
+在 release vault 中，`save` 完成文件写入后，Codex 的 `PostToolUse` hook 会在没有活动 wiki lock 时自动提交本次 `wiki/`、`.raw/`、`.vault-meta/` 变更。若你是在源码 clone 中试验，默认 `.gitignore` 可能会让这些运行态目录不进入 Git，这是开发仓库保护机制，不是个人 vault 的推荐状态。
 
 ### `autoresearch`：多轮自主研究
 

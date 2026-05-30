@@ -17,18 +17,39 @@ git commit -m "Initial vault scaffold"
 
 ## .gitignore
 
-The root `.gitignore` in this repo already covers the right exclusions:
+For a personal vault, track `wiki/`, `.raw/`, and `.vault-meta/`. Those are the durable knowledge base. Do not ignore them as whole directories.
+
+If no `.gitignore` exists, `bin/setup-vault.sh` writes `templates/vault.gitignore`, which excludes only local UI state, locks, caches, secrets, and large media.
+
+A source checkout used for developing `codex-obsidian` may intentionally ignore runtime vault directories:
+
+```text
+/wiki/
+/.raw/
+/.vault-meta/
+```
+
+Remove those rules before turning a source clone into a long-lived personal vault.
+
+Recommended vault exclusions:
 
 ```
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
+.obsidian/workspace-visual.json
 .smart-connections/
 .obsidian-git-data
 .trash/
+.vault-meta/locks/*
+.vault-meta/chunks/
+.vault-meta/bm25/
+.vault-meta/hook.log
 .DS_Store
 ```
 
 `workspace.json` changes constantly as you move panes around. Excluding it keeps the diff clean.
+
+After running `bin/setup-multi-agent.sh`, Codex hooks are configured in `.codex/hooks.json`. The `PostToolUse` hook auto-commits `wiki/`, `.raw/`, and `.vault-meta/` changes when no wiki lock is active.
 
 ---
 
