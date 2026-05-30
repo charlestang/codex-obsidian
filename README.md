@@ -4,6 +4,33 @@ Codex + Obsidian 的本地优先知识库工具包。它把 Obsidian vault 当�
 
 这个项目迁移自 [`AgriciDaniel/claude-obsidian`](https://github.com/AgriciDaniel/claude-obsidian)，核心机制保留，默认运行身份改为 Codex，默认产出语言改为简体中文。
 
+## 目录
+
+- [快速开始](#快速开始)
+- [项目边界](#项目边界)
+- [架构](#架构)
+  - [Vault flow](#vault-flow)
+  - [多写者安全](#多写者安全)
+  - [混合检索](#混合检索)
+- [默认语言策略](#默认语言策略)
+- [Commands / Skills](#commands--skills)
+  - [`/wiki`：初始化、脚手架、继续维护](#wiki：初始化、脚手架、继续维护)
+  - [`wiki-ingest`：资料摄取](#wiki-ingest：资料摄取)
+  - [`wiki-query`：基于 wiki 回答](#wiki-query：基于-wiki-回答)
+  - [`save`：把对话沉淀成页面](#save：把对话沉淀成页面)
+  - [`autoresearch`：多轮自主研究](#autoresearch：多轮自主研究)
+  - [`canvas`：可视化层](#canvas：可视化层)
+  - [`think`：10-principle thinking loop](#think：10-principle-thinking-loop)
+  - [`wiki-mode`：组织方法论](#wiki-mode：组织方法论)
+  - [`wiki-retrieve`：chunk-level 检索](#wiki-retrieve：chunk-level-检索)
+  - [`wiki-cli`：vault transport](#wiki-cli：vault-transport)
+  - [`wiki-lint`：健康检查](#wiki-lint：健康检查)
+  - [`wiki-fold`：log rollup](#wiki-fold：log-rollup)
+  - [`defuddle`：网页清理](#defuddle：网页清理)
+  - [Obsidian 写作和 Bases](#obsidian-写作和-bases)
+- [测试](#测试)
+- [来源和许可](#来源和许可)
+
 ## 快速开始
 
 ```bash
