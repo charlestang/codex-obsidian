@@ -84,14 +84,310 @@ bash bin/setup-retrieve.sh --check  # 只做诊断
 
 新页面 frontmatter 使用 `language: zh`。引用、文件名、实体名可以保留通用英文名称。
 
-## 常用工作流
+## Commands / Skills
 
-- `ingest <文件或 URL>`：把资料摄取进 wiki。
-- `what do you know about X` / `query: X`：从 wiki 中检索并回答。
-- `lint the wiki`：检查孤儿页、死链、陈旧声明和缺口。
-- `/save`：把当前对话或结论保存成 wiki 页面。
-- `/autoresearch <主题>`：执行多轮资料搜索、综合和归档。
-- `/canvas`：创建或维护 Obsidian Canvas。
+Codex 通过 `skills/<name>/SKILL.md` 发现和执行这些能力。你可以使用 slash command，也可以用自然语言触发；真正的完整规则以对应的 `SKILL.md` 为准。
+
+| 你可以这样说 | 对应 skill | Codex 做什么 |
+|---|---|---|
+| `/wiki`、`设置这个 wiki` | `wiki` | 检查 vault、初始化结构、维护 `hot.md`，并路由到子 skill |
+| `ingest paper.pdf`、`ingest this url` | `wiki-ingest` | 读取资料，生成 source/entity/concept 页面，更新索引、日志和 hot cache |
+| `ingest all of these` | `wiki-ingest` | 批量摄取多份资料，并用锁避免并行写入冲突 |
+| `what do you know about X?`、`query: X` | `wiki-query` | 按 `hot -> index -> pages` 检索并用 wiki 引用回答 |
+| `query deep: X` | `wiki-query` + `wiki-retrieve` | 使用更深读取和可选 chunk 检索做综合回答 |
+| `/save`、`save this answer` | `save` | 把当前对话、结论或分析保存为结构化 wiki 页面 |
+| `/autoresearch <主题>` | `autoresearch` | 多轮搜索、抓取、综合、归档，生成研究页和相关页面 |
+| `/canvas` | `canvas` | 打开或创建 Obsidian Canvas，并列出现有 nodes/zones |
+| `/canvas add image <path>` | `canvas` | 把图片加入 Canvas，并自动布局 |
+| `/canvas add text <内容>` | `canvas` | 加入 Markdown 文本卡片 |
+| `/canvas add pdf <path>` | `canvas` | 把 PDF 作为预览节点加入 Canvas |
+| `/canvas add note <页面>` | `canvas` | 把 wiki 页面固定为 Canvas 链接卡 |
+| `/canvas zone <名称>` | `canvas` | 创建分组 zone |
+| `/think <问题>` | `think` | 用 10-principle thinking loop 做结构化推理、审计或决策 |
+| `lint the wiki`、`check the wiki` | `wiki-lint` | 检查孤儿页、死链、frontmatter、陈旧声明、语义重复等 |
+| `set vault mode`、`switch to PARA` | `wiki-mode` | 配置 LYT / PARA / Zettelkasten / Generic 归档模式 |
+| `retrieve X`、`search the chunks` | `wiki-retrieve` | 运行 BM25 + 可选 rerank 的 chunk-level 检索 |
+| `which transport?`、`obsidian cli` | `wiki-cli` | 检测和解释 vault 读写 transport：CLI / MCP / filesystem |
+| `fold the log, dry-run k=3` | `wiki-fold` | 对 `wiki/log.md` 最近 `2^k` 条做 extractive rollup 预览 |
+| `fold the log, commit k=3` | `wiki-fold` | 写入 fold 页面、更新 index 和 log |
+| `defuddle <url>`、`clean this page` | `defuddle` | 清理网页正文，去掉导航、广告和模板噪声，再用于 ingest |
+| `obsidian markdown`、`wikilink format` | `obsidian-markdown` | 查询 Obsidian Flavored Markdown 写法：wikilink、embed、callout、frontmatter |
+| `create a base`、`base view` | `obsidian-bases` | 创建或编辑 Obsidian Bases `.base` 数据视图 |
+
+### `/wiki`：初始化、脚手架、继续维护
+
+第一次运行时，`wiki` 会检查当前目录是否已经是 vault，创建基础结构，并生成核心页面：
+
+- `wiki/index.md`：主索引；
+- `wiki/log.md`：操作日志；
+- `wiki/hot.md`：最近上下文热缓存；
+- `wiki/overview.md`：知识库概览；
+- `wiki/meta/dashboard.base`：Obsidian Bases dashboard。
+
+之后再触发 `/wiki`，它会读取 `hot.md`，检查 vault 健康状态，并根据当前任务路由到 `wiki-ingest`、`wiki-query`、`wiki-lint` 等子 skill。
+
+### `wiki-ingest`：资料摄取
+
+`wiki-ingest` 支持文件、URL、图片和批量摄取。典型输入：
+
+```text
+ingest .raw/papers/example.pdf
+ingest https://example.com/article
+ingest all of these
+```
+
+流程：
+
+1. 读取或抓取资料；URL 可先用 `defuddle` 清理。
+2. 生成 source summary。
+3. 抽取实体、概念、问题和交叉引用。
+4. 按 `wiki-mode` 当前模式决定归档路径。
+5. 使用 `wiki-lock.sh` 对每个目标页面加锁。
+6. 更新 `wiki/index.md`、`wiki/log.md`、`wiki/hot.md` 和 `.raw/.manifest.json`。
+
+默认写入简体中文。英文资料会被中文总结，必要英文术语和专有名词保留。
+
+### `wiki-query`：基于 wiki 回答
+
+普通查询：
+
+```text
+what do you know about Hot Cache?
+query: DragonScale Memory
+```
+
+查询深度：
+
+| 模式 | 触发 | 读取范围 | 适用 |
+|---|---|---|---|
+| Quick | `query quick: ...` | `hot.md` + `index.md` | 快速事实 |
+| Standard | 默认 | `hot.md` + `index.md` + 3-5 个页面 | 大多数问题 |
+| Deep | `query deep: ...`、`thorough` | 更多页面 + 可选检索 | 综合、比较、gap analysis |
+
+如果 `wiki-retrieve` 已 provision，Standard 和 Deep 会先运行：
+
+```bash
+python3 scripts/retrieve.py "<问题>" --top 5
+```
+
+然后读取候选页面并综合回答。好答案可以继续用 `/save` 存回 wiki。
+
+### `save`：把对话沉淀成页面
+
+触发：
+
+```text
+/save
+/save 架构决策记录
+save this analysis
+```
+
+它会判断内容适合保存成 session、question、concept、decision 或 research note，生成 frontmatter，写入合适目录，并更新 index/log/hot。跨项目个人 vault 的 `/save` 规则优先于项目本地 wiki；项目内知识则写入当前 `wiki/`。
+
+### `autoresearch`：多轮自主研究
+
+```text
+/autoresearch Codex skills marketplace
+research and file everything about local-first PKM
+```
+
+默认研究程序在 `skills/autoresearch/references/program.md` 中配置，通常包括：
+
+1. Round 1：宽搜索，拆成 3-5 个角度；
+2. Round 2：补缺口，查 contradiction 和 missing pieces；
+3. Round 3：必要时做 synthesis check；
+4. Filing：写入 synthesis page、source pages、entity pages、concept pages。
+
+`autoresearch` 会做 URL validation 和内容 sanitization：拒绝 `file://`、`javascript:`、本地网络地址，清理 `<script>` / `<iframe>`，并转义来源正文里的恶意 wikilinks。
+
+### `canvas`：可视化层
+
+Canvas 默认文件：
+
+```text
+wiki/canvases/main.canvas
+```
+
+常用命令：
+
+```text
+/canvas
+/canvas new <name>
+/canvas add image <path-or-url>
+/canvas add text <markdown>
+/canvas add pdf <path>
+/canvas add note <wiki-page>
+/canvas zone <name>
+/canvas list
+```
+
+它直接读写 JSON Canvas 文件，适合放图片、PDF、关键页面和研究素材。更复杂的 Obsidian Canvas 语法仍可参考 `canvas` skill 内的 JSON Canvas spec。
+
+### `think`：10-principle thinking loop
+
+```text
+/think 这次发布是否应该推迟？
+think this through: retrieval 是否应该默认启用？
+```
+
+用于非平凡问题：架构决策、审计、post-mortem、模糊需求、ship gate 判断。它按 10 个阶段推进：
+
+```text
+OBSERVE -> OBSERVE internal -> LISTEN -> THINK -> CONNECT -> CONNECT system -> FEEL -> ACCEPT -> CREATE -> GROW
+```
+
+普通小修不需要触发它。
+
+### `wiki-mode`：组织方法论
+
+```bash
+bash bin/setup-mode.sh
+bash bin/setup-mode.sh --mode para
+```
+
+或直接对 Codex 说：
+
+```text
+switch to PARA
+use LYT
+what's my vault mode?
+```
+
+四种模式：
+
+- **Generic**：默认 `sources/entities/concepts/sessions`；
+- **LYT**：MOC + flat atomic notes；
+- **PARA**：Projects / Areas / Resources / Archives；
+- **Zettelkasten**：扁平时间戳 ID 原子笔记。
+
+模式只影响新页面，不自动迁移旧文件。
+
+### `wiki-retrieve`：chunk-level 检索
+
+启用：
+
+```bash
+bash bin/setup-retrieve.sh
+```
+
+完全本地：
+
+```bash
+bash bin/setup-retrieve.sh --no-llm
+```
+
+直接查询：
+
+```bash
+python3 scripts/retrieve.py "hot cache 是什么" --top 5
+python3 scripts/retrieve.py "hot cache 是什么" --top 5 --explain
+python3 scripts/retrieve.py "hot cache 是什么" --top 5 --no-rerank
+```
+
+BM25 总是本地运行。contextual prefix 的远端 LLM 路径需要显式 consent。rerank 默认使用本地 ollama。
+
+### `wiki-cli`：vault transport
+
+检测当前读写路径：
+
+```bash
+bash scripts/detect-transport.sh
+bash scripts/detect-transport.sh --force
+```
+
+结果写入：
+
+```text
+.vault-meta/transport.json
+```
+
+skills 会优先使用该文件中的 `preferred` transport。典型链路是：
+
+```text
+Obsidian CLI -> MCP -> filesystem
+```
+
+当 CLI 不可用时，filesystem fallback 仍然可用。
+
+### `wiki-lint`：健康检查
+
+```text
+lint the wiki
+check the wiki
+find orphans
+```
+
+检查内容包括：
+
+- 孤儿页；
+- 死链；
+- stale claims；
+- 缺失页面；
+- frontmatter gaps；
+- 空 section；
+- index 陈旧项；
+- DragonScale 地址；
+- 语义重复页。
+
+默认生成中文 lint report：
+
+```text
+wiki/meta/lint-report-YYYY-MM-DD.md
+```
+
+### `wiki-fold`：log rollup
+
+预览：
+
+```text
+fold the log, dry-run k=3
+```
+
+提交：
+
+```text
+fold the log, commit k=3
+```
+
+`k=3` 表示读取最近 `2^3 = 8` 条 `wiki/log.md` entry。fold 是 extractive 的：每个结论都必须能追溯到 child log entry。它不会删除、移动或压缩原条目。
+
+### `defuddle`：网页清理
+
+安装：
+
+```bash
+npm install -g defuddle-cli
+```
+
+使用：
+
+```bash
+defuddle https://example.com/article > .raw/articles/article-$(date +%Y-%m-%d).md
+```
+
+适合在 URL ingest 前去掉广告、导航、cookie banner、页脚和相关文章区，通常能节省 40-60% token。短页面或已经是 Markdown/PDF 的资料可以跳过。
+
+### Obsidian 写作和 Bases
+
+`obsidian-markdown` 是 Obsidian Flavored Markdown 参考，主要覆盖：
+
+- `[[wikilinks]]`
+- `![[embeds]]`
+- callouts
+- YAML properties
+- tags
+- tables
+- Mermaid
+
+`obsidian-bases` 是 Obsidian Bases `.base` 文件参考，主要覆盖：
+
+- filters；
+- formulas；
+- properties；
+- table/cards/list views；
+- dashboard / entity index / recent ingests。
+
+如果安装了 `kepano/obsidian-skills`，这些底层语法问题优先参考 kepano 的 canonical skills；当前仓库里的版本是 fallback。
 
 ## 测试
 
