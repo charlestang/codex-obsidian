@@ -13,6 +13,7 @@ Codex + Obsidian 的本地优先知识库工具包。它把 Obsidian vault 当�
   - [多写者安全](#多写者安全)
   - [混合检索](#混合检索)
 - [默认语言策略](#默认语言策略)
+- [Vault 用例模式](#vault-用例模式)
 - [Commands / Skills](#commands--skills)
   - [`/wiki`：初始化、脚手架、继续维护](#wiki：初始化、脚手架、继续维护)
   - [`wiki-ingest`：资料摄取](#wiki-ingest：资料摄取)
@@ -111,6 +112,23 @@ bash bin/setup-retrieve.sh --check  # 只做诊断
 
 新页面 frontmatter 使用 `language: zh`。引用、文件名、实体名可以保留通用英文名称。
 
+## Vault 用例模式
+
+原项目把 vault 的首次脚手架分成 6 种用途模式。它们描述的是 **这个 vault 用来做什么**；`wiki-mode` 描述的是 **新页面如何归档**。两者可以组合，例如一个 Research vault 可以用默认 Generic，也可以改成 PARA 或 Zettelkasten。
+
+| 模式 | 用途 | 适合场景 | 典型目录 |
+|---|---|---|---|
+| **A: Website / Sitemap** | 网站地图和内容审计 | SEO audit、内容缺口、站点结构分析 | `wiki/pages/`、`wiki/structure/`、`wiki/audits/`、`wiki/keywords/`、`wiki/entities/` |
+| **B: GitHub / Repository** | 代码库和架构 wiki | 理解 repo、记录模块边界、架构决策 | `wiki/modules/`、`wiki/components/`、`wiki/decisions/`、`wiki/dependencies/`、`wiki/flows/` |
+| **C: Business / Project** | 项目和业务知识库 | 项目状态、竞品情报、会议综合、决策追踪 | `wiki/stakeholders/`、`wiki/decisions/`、`wiki/deliverables/`、`wiki/intel/`、`wiki/comms/` |
+| **D: Personal / Second Brain** | 个人第二大脑 | 目标、日志综合、学习、关系和长期资源 | `wiki/goals/`、`wiki/learning/`、`wiki/people/`、`wiki/areas/`、`wiki/resources/` |
+| **E: Research** | 研究资料库 | 论文、长文、概念图谱、综合 thesis、开放问题 | `wiki/papers/`、`wiki/concepts/`、`wiki/entities/`、`wiki/thesis/`、`wiki/gaps/` |
+| **F: Book / Course** | 书籍或课程伴读 | 章节笔记、课程笔记、主题、时间线和个人理解 | `wiki/characters/`、`wiki/themes/`、`wiki/concepts/`、`wiki/timeline/`、`wiki/synthesis/` |
+
+用例模式可以组合。比如当前维护 `codex-obsidian` 时，合理选择是 **B: GitHub / Repository + E: Research**：一边记录项目架构和迁移决策，一边沉淀 LLM wiki / memory / Obsidian skills 相关资料。
+
+`bin/setup-vault.sh` 先创建通用基础结构；`/wiki` 再根据用途模式扩展目录、索引页和概览页。更完整的模式细节见 [skills/wiki/references/modes.md](skills/wiki/references/modes.md)。
+
 ## Commands / Skills
 
 Codex 通过 `skills/<name>/SKILL.md` 发现和执行这些能力。你可以使用 slash command，也可以用自然语言触发；真正的完整规则以对应的 `SKILL.md` 为准。
@@ -143,12 +161,13 @@ Codex 通过 `skills/<name>/SKILL.md` 发现和执行这些能力。你可以使
 
 ### `/wiki`：初始化、脚手架、继续维护
 
-第一次运行时，`wiki` 会检查当前目录是否已经是 vault，创建基础结构，并生成核心页面：
+第一次运行时，`wiki` 会检查当前目录是否已经是 vault，选择或确认 [Vault 用例模式](#vault-用例模式)，创建对应结构，并生成核心页面：
 
 - `wiki/index.md`：主索引；
 - `wiki/log.md`：操作日志；
 - `wiki/hot.md`：最近上下文热缓存；
 - `wiki/overview.md`：知识库概览；
+- 用例模式对应的目录和 `_index.md`；
 - `wiki/meta/dashboard.base`：Obsidian Bases dashboard。
 
 之后再触发 `/wiki`，它会读取 `hot.md`，检查 vault 健康状态，并根据当前任务路由到 `wiki-ingest`、`wiki-query`、`wiki-lint` 等子 skill。
@@ -287,7 +306,7 @@ what's my vault mode?
 - **PARA**：Projects / Areas / Resources / Archives；
 - **Zettelkasten**：扁平时间戳 ID 原子笔记。
 
-模式只影响新页面，不自动迁移旧文件。
+这 4 种是组织方法论，不是上面的 6 种 Vault 用例模式。`wiki-mode` 只影响新页面路径，不自动迁移旧文件。
 
 ### `wiki-retrieve`：chunk-level 检索
 
