@@ -250,10 +250,13 @@ Key wiki pages to create: `[[Book Overview]]`, `[[Theme Map]]`, `[[Character / E
 
 ## Combining Modes
 
-You can combine modes. Examples:
+You can combine modes. There is no hard two-mode limit. Pick the combination from the user's stated purpose, not from silent inference. In practice, prefer one primary mode plus only the auxiliary modes the user will actually maintain.
+
+Examples:
 
 - "GitHub repo + research on the AI approach used" -> Mode B folders + Mode E papers/ folder
 - "My SaaS business + second brain" -> Mode C intel/ + Mode D goals/
 - "YouTube channel" -> Mode F (content as "book") + Mode E (research on topics covered)
+- "Project/business + personal second brain + research" -> Mode C + Mode D + Mode E
 
 When combining, keep folder names distinct. Don't merge `decisions/` from Mode B and Mode C into one folder.

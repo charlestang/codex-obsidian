@@ -34,6 +34,8 @@ Codex + Obsidian 的本地优先知识库工具包。它把 Obsidian vault 当�
 
 ## 快速开始
 
+从零开始创建一个新的 `codex-obsidian` vault：
+
 ```bash
 git clone <your-repo-url> codex-obsidian
 cd codex-obsidian
@@ -41,13 +43,15 @@ bash bin/setup-multi-agent.sh
 bash bin/setup-vault.sh
 ```
 
-然后在 Obsidian 中打开这个目录作为 vault，在 Codex 中输入 `/wiki` 或直接说“设置这个 wiki”。
+然后：
 
-如果你想把 vault 生成到另一个目录：
+1. 在 Obsidian 中打开 `codex-obsidian/` 作为 vault。
+2. 在这个 `codex-obsidian` 目录下启动 Codex，或在 Codex Desktop 中打开这个目录作为 workspace。
+3. 在 Codex 中输入 `/wiki`，或直接说“设置这个 wiki”。
 
-```bash
-bash bin/setup-vault.sh ~/Documents/CodexVault
-```
+第一次 `/wiki` 会询问这个 vault 的用途。可以组合多个 [Vault 用例模式](#vault-用例模式)，例如 `C + D + E`。用例模式没有硬性的 2 个上限，但建议只选择真正会长期使用的模式。
+
+已有 Obsidian vault、希望把工具仓库和 vault 分开、或想了解 mode 怎么选，见 [详细快速开始](docs/quick-start.md)。
 
 ## 项目边界
 
@@ -125,7 +129,7 @@ bash bin/setup-retrieve.sh --check  # 只做诊断
 | **E: Research** | 研究资料库 | 论文、长文、概念图谱、综合 thesis、开放问题 | `wiki/papers/`、`wiki/concepts/`、`wiki/entities/`、`wiki/thesis/`、`wiki/gaps/` |
 | **F: Book / Course** | 书籍或课程伴读 | 章节笔记、课程笔记、主题、时间线和个人理解 | `wiki/characters/`、`wiki/themes/`、`wiki/concepts/`、`wiki/timeline/`、`wiki/synthesis/` |
 
-用例模式可以组合。比如当前维护 `codex-obsidian` 时，合理选择是 **B: GitHub / Repository + E: Research**：一边记录项目架构和迁移决策，一边沉淀 LLM wiki / memory / Obsidian skills 相关资料。
+用例模式可以组合，而且没有硬性的 2 个上限。一个个人项目研究库可以选择 **C: Business / Project + D: Personal / Second Brain + E: Research**：同时追踪项目决策、个人目标/资源，以及论文、长文和开放问题。实践上建议选 1 个主模式，再加 1-2 个确实需要的辅助模式；如果目录开始重叠，就保留语义更清楚的目录名。
 
 `bin/setup-vault.sh` 先创建通用基础结构；`/wiki` 再根据用途模式扩展目录、索引页和概览页。更完整的模式细节见 [skills/wiki/references/modes.md](skills/wiki/references/modes.md)。
 

@@ -118,16 +118,17 @@ Trigger: user describes what the vault is for.
 
 Steps:
 
-1. Determine the wiki mode. Read `references/modes.md` to show the 6 options and pick the best fit.
-2. Ask: "What is this vault for?" (one question, then proceed).
-3. Create full folder structure under `wiki/` based on the mode.
-4. Create domain pages + `_index.md` sub-indexes.
-5. Create `wiki/index.md`, `wiki/log.md`, `wiki/hot.md`, `wiki/overview.md`.
-6. Create `_templates/` files for each note type.
-7. Apply visual customization. Read `references/css-snippets.md`. Create `.obsidian/snippets/vault-colors.css`.
-8. Create the vault AGENTS.md using the template below.
-9. Initialize git. Read `references/git-setup.md`.
-10. Present the structure and ask: "Want to adjust anything before we start?"
+1. Read `references/modes.md` and present the 6 use-case modes.
+2. Ask: "What is this vault for?" (one question, then proceed). Do not silently infer the user's use-case mode unless they already stated it explicitly.
+3. Pick the best use-case mode combination from the user's answer. Combinations are allowed and are not capped at two modes; prefer one primary mode plus only the auxiliary modes the user will actually maintain.
+4. Create full folder structure under `wiki/` based on the mode.
+5. Create domain pages + `_index.md` sub-indexes.
+6. Create `wiki/index.md`, `wiki/log.md`, `wiki/hot.md`, `wiki/overview.md`.
+7. Create `_templates/` files for each note type.
+8. Apply visual customization. Read `references/css-snippets.md`. Create `.obsidian/snippets/vault-colors.css`.
+9. Create the vault AGENTS.md using the template below.
+10. Initialize git. Read `references/git-setup.md`.
+11. Present the structure and ask: "Want to adjust anything before we start?"
 
 ### Vault AGENTS.md Template
 
