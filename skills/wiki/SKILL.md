@@ -49,6 +49,8 @@ wiki/
 │   └── _index.md
 ├── comparisons/        # side-by-side analyses
 ├── questions/          # filed answers to user queries
+├── sessions/           # saved session notes
+├── canvases/           # Obsidian Canvas files
 └── meta/               # dashboards, lint reports, conventions
 ```
 
@@ -118,17 +120,18 @@ Trigger: user describes what the vault is for.
 
 Steps:
 
-1. Read `references/modes.md` and present the 6 use-case modes.
-2. Ask: "What is this vault for?" (one question, then proceed). Do not silently infer the user's use-case mode unless they already stated it explicitly.
-3. Pick the best use-case mode combination from the user's answer. Combinations are allowed and are not capped at two modes; prefer one primary mode plus only the auxiliary modes the user will actually maintain.
-4. Create full folder structure under `wiki/` based on the mode.
-5. Create domain pages + `_index.md` sub-indexes.
-6. Create `wiki/index.md`, `wiki/log.md`, `wiki/hot.md`, `wiki/overview.md`.
-7. Create `_templates/` files for each note type.
-8. Apply visual customization. Read `references/css-snippets.md`. Create `.obsidian/snippets/vault-colors.css`.
-9. Create the vault AGENTS.md using the template below.
-10. Initialize git. Read `references/git-setup.md`.
-11. Present the structure and ask: "Want to adjust anything before we start?"
+1. Read `references/modes.md` for the current layout policy.
+2. Ask: "What is this vault for?" only if the user has not already stated the purpose.
+3. Create the core `wiki/` structure only: `sources/`, `entities/`, `concepts/`, `domains/`, `questions/`, `comparisons/`, `sessions/`, `canvases/`, and `meta/`.
+4. Create `wiki/index.md`, `wiki/log.md`, `wiki/hot.md`, `wiki/overview.md`, plus `_index.md` files for the core folders that use them.
+5. Create 1-3 domain pages in `wiki/domains/` only when the user's stated purpose already makes the domains obvious.
+6. Create `_templates/` files for each note type.
+7. Apply visual customization. Read `references/css-snippets.md`. Create `.obsidian/snippets/vault-colors.css`.
+8. Create the vault AGENTS.md using the template below.
+9. Initialize git. Read `references/git-setup.md`.
+10. Present the structure and ask: "Want to adjust anything before we start?"
+
+Do not create extra folders from use-case labels such as Website, Repository, Business, Personal, Research, or Book/Course. Those folders are not connected to the filing router and become isolated noise. If the user wants a different filing methodology, route that through `wiki-mode` instead.
 
 ### Vault AGENTS.md Template
 
@@ -137,14 +140,17 @@ Create this file in the vault root when scaffolding a new project vault (not thi
 ```markdown
 # [WIKI NAME]: LLM Wiki
 
-Mode: [MODE A/B/C/D/E/F]
 Purpose: [ONE SENTENCE]
 Owner: [NAME]
 Created: YYYY-MM-DD
 
 ## Structure
 
-[PASTE THE FOLDER MAP FROM THE CHOSEN MODE]
+Core layout: `.raw/`, `wiki/sources/`, `wiki/entities/`, `wiki/concepts/`,
+`wiki/domains/`, `wiki/questions/`, `wiki/comparisons/`, `wiki/sessions/`,
+`wiki/canvases/`, and `wiki/meta/`.
+
+Filing methodology: `generic` unless `.vault-meta/mode.json` says otherwise.
 
 ## Conventions
 
@@ -195,7 +201,7 @@ This keeps token usage low. Hot cache costs ~500 tokens. Index costs ~1000 token
 
 Your job as the LLM:
 1. Set up the vault (once)
-2. Scaffold wiki structure from user's domain description
+2. Scaffold the core wiki structure
 3. Route ingest, query, and lint to the correct sub-skill
 4. Maintain hot cache after every operation
 5. Always update index, sub-indexes, log, and hot cache on changes

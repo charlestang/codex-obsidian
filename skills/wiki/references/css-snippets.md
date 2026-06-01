@@ -17,6 +17,8 @@ Create this file at `.obsidian/snippets/vault-colors.css` inside the vault:
   --wiki-5: #6a9955;
   --wiki-6: #d16969;
   --wiki-7: #569cd6;
+  --wiki-8: #b5cea8;
+  --wiki-9: #9cdcfe;
 }
 
 /* Folder colors in file explorer */
@@ -26,7 +28,9 @@ Create this file at `.obsidian/snippets/vault-colors.css` inside the vault:
 .nav-folder-title[data-path^="wiki/sources"]     { color: var(--wiki-4); }
 .nav-folder-title[data-path^="wiki/questions"]   { color: var(--wiki-5); }
 .nav-folder-title[data-path^="wiki/comparisons"] { color: var(--wiki-6); }
-.nav-folder-title[data-path^="wiki/meta"]        { color: var(--wiki-7); }
+.nav-folder-title[data-path^="wiki/sessions"]    { color: var(--wiki-7); }
+.nav-folder-title[data-path^="wiki/canvases"]    { color: var(--wiki-8); }
+.nav-folder-title[data-path^="wiki/meta"]        { color: var(--wiki-9); }
 .nav-folder-title[data-path=".raw"]              { color: #808080; opacity: 0.6; }
 
 /* Custom callouts */
@@ -67,6 +71,10 @@ Guide the user to set these in Graph View settings (click the settings icon in t
 | `path:wiki/concepts` | Yellow (`#dcdcaa`) |
 | `path:wiki/sources` | Orange (`#ce9178`) |
 | `path:wiki/questions` | Green (`#6a9955`) |
+| `path:wiki/comparisons` | Red (`#d16969`) |
+| `path:wiki/sessions` | Blue (`#569cd6`) |
+| `path:wiki/canvases` | Pale green (`#b5cea8`) |
+| `path:wiki/meta` | Light blue (`#9cdcfe`) |
 | `path:.raw` | Gray (dimmed) |
 
 ---

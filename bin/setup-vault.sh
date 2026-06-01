@@ -44,11 +44,15 @@ write_if_missing "$OBSIDIAN/graph.json" <<'JSON'
   "showOrphans": false,
   "collapse-color-groups": false,
   "colorGroups": [
+    { "query": "path:wiki/domains", "color": { "a": 1, "rgb": 5227007 } },
     { "query": "path:wiki/entities", "color": { "a": 1, "rgb": 12945088 } },
-    { "query": "path:wiki/concepts", "color": { "a": 1, "rgb": 5227007 } },
-    { "query": "path:wiki/sources", "color": { "a": 1, "rgb": 6986069 } },
-    { "query": "path:wiki/questions", "color": { "a": 1, "rgb": 11184810 } },
-    { "query": "path:wiki/meta", "color": { "a": 1, "rgb": 5676246 } }
+    { "query": "path:wiki/concepts", "color": { "a": 1, "rgb": 14474410 } },
+    { "query": "path:wiki/sources", "color": { "a": 1, "rgb": 13537656 } },
+    { "query": "path:wiki/questions", "color": { "a": 1, "rgb": 6986069 } },
+    { "query": "path:wiki/comparisons", "color": { "a": 1, "rgb": 13724009 } },
+    { "query": "path:wiki/sessions", "color": { "a": 1, "rgb": 5676246 } },
+    { "query": "path:wiki/canvases", "color": { "a": 1, "rgb": 11914920 } },
+    { "query": "path:wiki/meta", "color": { "a": 1, "rgb": 10280190 } }
   ],
   "showArrow": true,
   "textFadeMultiplier": -1,
@@ -85,11 +89,15 @@ JSON
 
 write_if_missing "$OBSIDIAN/snippets/vault-colors.css" <<'CSS'
 /* codex-obsidian: wiki folder color hints */
-.nav-folder-title[data-path^="wiki/sources"] { color: #6aa56a; }
-.nav-folder-title[data-path^="wiki/entities"] { color: #c57947; }
-.nav-folder-title[data-path^="wiki/concepts"] { color: #4f7fbf; }
-.nav-folder-title[data-path^="wiki/questions"] { color: #8b6bb3; }
-.nav-folder-title[data-path^="wiki/meta"] { color: #6f7a87; }
+.nav-folder-title[data-path^="wiki/domains"] { color: #4fc1ff; }
+.nav-folder-title[data-path^="wiki/entities"] { color: #c586c0; }
+.nav-folder-title[data-path^="wiki/concepts"] { color: #dcdcaa; }
+.nav-folder-title[data-path^="wiki/sources"] { color: #ce9178; }
+.nav-folder-title[data-path^="wiki/questions"] { color: #6a9955; }
+.nav-folder-title[data-path^="wiki/comparisons"] { color: #d16969; }
+.nav-folder-title[data-path^="wiki/sessions"] { color: #569cd6; }
+.nav-folder-title[data-path^="wiki/canvases"] { color: #b5cea8; }
+.nav-folder-title[data-path^="wiki/meta"] { color: #9cdcfe; }
 
 .callout[data-callout="contradiction"] {
   --callout-color: 180, 80, 70;
