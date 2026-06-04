@@ -164,6 +164,8 @@ codex
 ingest .raw/articles/example.md
 ```
 
+`wiki-ingest` 默认会先给出审阅草稿，等你确认或修正后才写入 wiki。
+
 ---
 
 ## 怎么描述 Vault 用途？
@@ -216,7 +218,9 @@ bash bin/setup-mode.sh
 ingest .raw/articles/example.md
 ```
 
-摄取后，Codex 会更新：
+Codex 会先读取完整资料，并给出摘要草稿、关键主张、建议强调点、拟创建/更新页面和不确定点。你确认或修正后，它才会写入 wiki。只有命令中明确包含 `强制跳过交互过程`，才会跳过这一步自主执行。
+
+确认摄取后，Codex 会更新：
 
 - `wiki/sources/`
 - `wiki/entities/`

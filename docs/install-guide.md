@@ -118,7 +118,7 @@ ln -s "$(pwd)/skills" ~/.codex/skills/codex-obsidian
 ingest <文件名>
 ```
 
-Codex 会读取资料，生成 source/entity/concept 等 wiki 页面，并更新索引和日志。
+Codex 会先读取资料并给出审阅草稿，包括摘要、关键主张、建议强调点和拟创建/更新页面。你确认或修正后，它才会生成 source/entity/concept 等 wiki 页面，并更新索引和日志。只有命令中明确包含 `强制跳过交互过程`，才会跳过审阅自主执行。
 
 ### 3. 提问
 
@@ -141,8 +141,8 @@ Codex 会优先读取 `wiki/hot.md`，再查 `wiki/index.md` 和相关页面，�
 | 命令 | Codex 做什么 |
 |---|---|
 | `/wiki` | 检查、初始化或继续维护 wiki |
-| `ingest [file]` | 读取资料，生成 wiki 页面，更新索引和日志 |
-| `ingest all of these` | 批量处理多份资料，再做互链 |
+| `ingest [file]` | 读取资料，先给出审阅草稿；确认后生成 wiki 页面，更新索引和日志 |
+| `ingest all of these` | 批量处理多份资料；默认逐份审阅，确认后写入，再做互链 |
 | `what do you know about X?` | 从 wiki 中检索并综合回答 |
 | `/save` | 把当前对话保存成 wiki 笔记 |
 | `/save [name]` | 用指定标题保存当前对话 |

@@ -1,11 +1,12 @@
 ---
 name: wiki-ingest
-description: "Ingest sources into the Obsidian wiki vault. Reads a source, extracts entities and concepts, creates or updates wiki pages, cross-references, and logs the operation. Supports files, URLs, and batch mode. Triggers on: ingest, process this source, add this to the wiki, read and file this, batch ingest, ingest all of these, ingest this url."
+description: "Ingest sources into the Obsidian wiki vault. Reads a source, presents an interactive review packet, then creates or updates source/entity/concept pages, cross-references, and logs the operation after user approval. Forced autonomous ingest requires the exact phrase 强制跳过交互过程. Supports files, URLs, and batch mode. Triggers on: ingest, process this source, add this to the wiki, read and file this, batch ingest, ingest all of these, ingest this url."
 ---
 
 # wiki-ingest: Source Ingestion
 
-Read the source. Write the wiki. Cross-reference everything. A single source typically touches 8-15 wiki pages.
+Read the source. Discuss the interpretation with the user. Then write the wiki.
+Cross-reference everything. A single source typically touches 8-15 wiki pages.
 
 **Syntax standard**: Write all Obsidian Markdown using proper Obsidian Flavored Markdown. Wikilinks as `[[Note Name]]`, callouts as `> [!type] Title`, embeds as `![[file]]`, properties as YAML frontmatter. If the kepano/obsidian-skills plugin is installed, prefer its canonical obsidian-markdown skill for Obsidian syntax reference. Otherwise, follow the guidance in this skill.
 
@@ -16,6 +17,51 @@ Read the source. Write the wiki. Cross-reference everything. A single source typ
 - Any other source language -> translate and summarize into Simplified Chinese.
 
 This applies to new source summaries, concept pages, entity pages, hot-cache bullets, and log summaries. Record new generated pages with `language: zh` unless the user explicitly asks for a different output language.
+
+---
+
+## Interactive Review Gate (Codex)
+
+Codex is more autonomous than the original Claude Code workflow this skill was
+adapted from. For wiki quality, interactive ingest is mandatory by default.
+
+**Hard rule:** after reading a source, do not create or update any wiki page,
+`wiki/index.md`, `wiki/log.md`, `wiki/hot.md`, `.raw/.manifest.json`, or address
+metadata until the user has reviewed the ingest plan.
+
+The review gate can pass in only two ways:
+
+1. **User review approval.** Present the review packet below, then wait for the
+   user to approve, correct, or redirect the interpretation. Accept clear
+   approval such as `确认摄取`, `按这个摄取`, or equivalent wording after the
+   packet has been shown.
+2. **Explicit forced skip.** The user's request contains the exact phrase
+   `强制跳过交互过程`. Treat this as an intentional quality tradeoff and proceed
+   autonomously.
+
+Do not treat ordinary urgency or convenience phrases as a skip. In particular,
+`ingest`, `direct ingest`, `just ingest`, `直接摄取`, `自动摄取`, and `不用问我`
+are not enough. If the exact forced-skip phrase is absent, stop at the review
+packet and wait.
+
+### Review Packet
+
+After reading the complete source, present a concise Chinese packet:
+
+1. Proposed source title, type, language, and intended destination.
+2. Draft summary in 3-6 bullets.
+3. Key claims, decisions, or takeaways worth preserving.
+4. Proposed emphasis: what the wiki should remember long-term.
+5. Proposed pages to create or update: source, entities, concepts, domains,
+   questions, comparisons, or sessions.
+6. Ambiguities that need user judgment. For transcripts, always call out speaker
+   identity, which statements represent the user's view, and which statements
+   are tentative, contested, or merely exploratory.
+7. Ask: "请审阅：哪些需要强调、删减、纠正？确认后我再写入 wiki。"
+
+Only after approval should the ingest mutate the wiki. If the user changes the
+emphasis, incorporate that direction into the source summary, entity pages,
+concept pages, cross-links, hot cache, and log entry.
 
 ---
 
@@ -176,7 +222,7 @@ Steps:
 
 1. **Read** the source completely. Do not skim.
 2. **Detect language**. Determine whether the source is Chinese, Chinese-English bilingual, English-only, or another language. Use the Language standard above: generated wiki output is Simplified Chinese by default.
-3. **Discuss** key takeaways with the user in Simplified Chinese. Ask: "你希望我重点提炼什么？粒度要多细？" Skip this if the user says "just ingest it" or "直接摄取".
+3. **Pass the Interactive Review Gate.** Present the review packet and wait for the user's approval or corrections. If and only if the user's original request contains `强制跳过交互过程`, skip the packet and continue.
 4. **Create** source summary in `wiki/sources/`. Use the source frontmatter schema from `references/frontmatter.md`. Assign an address per the **Address Assignment** section below. Write the body in Simplified Chinese for new pages.
 5. **Create or update** entity pages for every person, org, product, and repo mentioned. One page per entity. Assign addresses to new entity pages. For existing pages, preserve the page's established language unless the user has requested a language migration; new pages default to `language: zh`.
 6. **Create or update** concept pages for significant ideas and frameworks. Assign addresses to new concept pages. New pages use Simplified Chinese by default.
@@ -203,13 +249,16 @@ Trigger: user drops multiple files or says "ingest all of these."
 
 Steps:
 
-1. List all files to process. Confirm with user before starting.
-2. Process each source following the single ingest flow. Defer cross-referencing between sources until step 3.
-3. After all sources: do a cross-reference pass. Look for connections between the newly ingested sources.
-4. Update index, hot cache, and log once at the end (not per-source).
-5. Report: "Processed N sources. Created X pages, updated Y pages. Here are the key connections I found."
+1. List all files to process. Confirm the file list with the user before starting.
+2. For each source, follow the single-source review gate before writing that source into the wiki.
+3. If the user's original batch request contains `强制跳过交互过程`, skip per-source review packets, but still report that the forced-skip path was used.
+4. After all approved sources: do a cross-reference pass. Look for connections between the newly ingested sources.
+5. Update index, hot cache, and log once at the end when practical; for very large batches, update after each approved group of sources.
+6. Report: "Processed N sources. Created X pages, updated Y pages. Here are the key connections I found."
 
-Batch ingest is less interactive. For 30+ sources, expect significant processing time. Check in with the user after every 10 sources.
+Batch ingest is not less interactive by default. For 30+ sources, recommend that
+the user either review in groups of 5-10 sources or explicitly provide
+`强制跳过交互过程` if they accept autonomous quality risk.
 
 ---
 
@@ -253,6 +302,12 @@ Do not silently overwrite old claims. Flag and let the user decide.
 ## What Not to Do
 
 - **Source files under `.raw/` are immutable.** Do not modify the files that users drop there (articles, transcripts, images). The `.raw/.manifest.json` delta tracker and its `address_map` (DragonScale Mechanism 2) are the only files under `.raw/` that `wiki-ingest` itself maintains. Treat every other file under `.raw/` as read-only source content.
+- Do not mutate the wiki before the Interactive Review Gate passes. Reading,
+  fetching, cleaning, and drafting are allowed; writing wiki pages, index, log,
+  hot cache, manifest, or addresses is not.
+- Do not infer review approval from the command `ingest` itself. Only user
+  approval after the review packet, or the exact phrase `强制跳过交互过程`, permits
+  writing.
 - Do not create duplicate pages. Always check the index and search before creating.
 - Do not skip the log entry. Every ingest must be recorded.
 - Do not skip the hot cache update. It is what keeps future sessions fast.
@@ -360,7 +415,7 @@ When working on this skill, apply the 10-principle loop. See [`skills/think/SKIL
 |---|-----------|-------------------|
 | 1 | OBSERVE (ext) | Read the source file completely before extracting anything. No shortcuts on long sources. |
 | 2 | OBSERVE (int) | Am I biased toward the source's framing? Where do my disagreements live? Note them as contradiction callouts. |
-| 3 | LISTEN | The user's source-selection intent — what made THIS source worth ingesting, and what is the user hoping to extract? |
+| 3 | LISTEN | The user's source-selection intent — what made THIS source worth ingesting, and what is the user hoping to extract? The review gate is mandatory unless the user explicitly says `强制跳过交互过程`. |
 | 4 | THINK | Which entities deserve pages? Which concepts? What cross-references? What contradictions with existing pages? |
 | 5 | CONNECT (lat) | This source's claims vs other sources already in the wiki. Contradictions are the highest-signal finding. |
 | 6 | CONNECT (sys) | `wiki-mode.py route` for paths + `wiki-lock.sh` for safety + index/log/hot for consumer visibility. |

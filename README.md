@@ -148,8 +148,8 @@ Codex 通过 `skills/<name>/SKILL.md` 发现和执行这些能力。你可以使
 | 你可以这样说 | 对应 skill | Codex 做什么 |
 |---|---|---|
 | `/wiki`、`设置这个 wiki` | `wiki` | 检查 vault、初始化结构、维护 `hot.md`，并路由到子 skill |
-| `ingest paper.pdf`、`ingest this url` | `wiki-ingest` | 读取资料，生成 source/entity/concept 页面，更新索引、日志和 hot cache |
-| `ingest all of these` | `wiki-ingest` | 批量摄取多份资料，并用锁避免并行写入冲突 |
+| `ingest paper.pdf`、`ingest this url` | `wiki-ingest` | 读取资料，先给出审阅草稿；确认后生成 source/entity/concept 页面并更新索引、日志和 hot cache |
+| `ingest all of these` | `wiki-ingest` | 批量摄取多份资料；默认逐份审阅，确认后写入，并用锁避免并行写入冲突 |
 | `what do you know about X?`、`query: X` | `wiki-query` | 按 `hot -> index -> pages` 检索并用 wiki 引用回答 |
 | `query deep: X` | `wiki-query` + `wiki-retrieve` | 使用更深读取和可选 chunk 检索做综合回答 |
 | `/save`、`save this answer` | `save` | 把当前对话、结论或分析保存为结构化 wiki 页面 |
@@ -193,14 +193,17 @@ ingest https://example.com/article
 ingest all of these
 ```
 
+默认流程是交互式摄取：Codex 先读完整资料，给出摘要草稿、关键主张、建议强调点、拟创建/更新页面和不确定点；你审阅或修正后，它才写入 wiki。只有请求中包含明确短语 `强制跳过交互过程` 时，才允许跳过审阅并自主执行。
+
 流程：
 
 1. 读取或抓取资料；URL 可先用 `defuddle` 清理。
-2. 生成 source summary。
-3. 抽取实体、概念、问题和交叉引用。
-4. 按 `wiki-mode` 当前模式决定归档路径。
-5. 使用 `wiki-lock.sh` 对每个目标页面加锁。
-6. 更新 `wiki/index.md`、`wiki/log.md`、`wiki/hot.md` 和 `.raw/.manifest.json`。
+2. 生成可审阅的 ingest plan：摘要草稿、关键主张、强调点、拟创建/更新页面和歧义。
+3. 等待用户确认或修正；未确认前不写入 wiki。
+4. 抽取实体、概念、问题和交叉引用。
+5. 按 `wiki-mode` 当前模式决定归档路径。
+6. 使用 `wiki-lock.sh` 对每个目标页面加锁。
+7. 更新 `wiki/index.md`、`wiki/log.md`、`wiki/hot.md` 和 `.raw/.manifest.json`。
 
 默认写入简体中文。英文资料会被中文总结，必要英文术语和专有名词保留。
 
